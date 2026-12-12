@@ -10,6 +10,7 @@ const schema = z.object({
   PORT: z.coerce.number().int().min(1).max(65535).default(3000),
   DATABASE_PATH: z.string().min(1).default("./data/washtrace.sqlite"),
   BUSINESS_TIMEZONE: z.string().default("Asia/Jakarta"),
+  GOOGLE_CLIENT_ID: z.string().min(1).default("719232078562-peh3gpa6k56mphkb9iltrummgbkqc4p7.apps.googleusercontent.com"),
   AUTH_BASE_URL: z.url(),
   AUTH_ISSUER: z.string().min(1),
   AUTH_ME_TIMEOUT_MS: z.coerce.number().int().positive().default(2000),

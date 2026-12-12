@@ -192,7 +192,7 @@ describe("rate limit, backup, cleanup", () => {
     try {
       const out = join(dir, "b.sqlite");
       const r = runBackup(t.db, out);
-      expect(r).toMatchObject({ integrity: "ok", foreign_keys: "ok", schema_version: 1 });
+      expect(r).toMatchObject({ integrity: "ok", foreign_keys: "ok", schema_version: 2 });
       expect(r.sha256).toMatch(/^[0-9a-f]{64}$/);
       expect(existsSync(out)).toBe(true);
       expect(() => runBackup(t.db, out)).toThrow(); // never overwrites

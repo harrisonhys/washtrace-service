@@ -20,6 +20,7 @@ import { errorBody, noStore, requestId } from "./shared/http.ts";
 import { createIdempotencyStore } from "./shared/idempotency.ts";
 import type { Logger } from "./shared/logger.ts";
 import { createRateLimiter } from "./shared/rate-limit.ts";
+import { webRoutes, employeeRoutes } from "./modules/web/web.routes.ts";
 import type { AppEnv } from "./shared/types.ts";
 
 export interface AppDeps {
@@ -48,6 +49,8 @@ export function createApp({ cfg, db, auth, logger }: AppDeps) {
     });
   });
 
+  app.route("/", webRoutes(cfg.GOOGLE_CLIENT_ID));
+
   if (cfg.ENABLE_DOCS) app.route("/", docsRoutes());
 
   app.use("/api/*", secureHeaders());
@@ -68,7 +71,7 @@ export function createApp({ cfg, db, auth, logger }: AppDeps) {
   const limit = createRateLimiter();
   const isMutation = (m: string) => m !== "GET" && m !== "HEAD";
   authed.use(noStore);
-  authed.use(requireAuth(auth, users, cfg.AUTH_ISSUER));
+  authed.use(requireAuth(auth, users, cfg.AUTH_ISSUER, db, cfg.GOOGLE_CLIENT_ID));
   // Per-user limits (spec §17.10).
   authed.use(limit("api", cfg.API_RATE_LIMIT_PER_USER_MINUTE));
   authed.use(limit("mutation", cfg.MUTATION_RATE_LIMIT_PER_USER_MINUTE, (m) => isMutation(m)));
@@ -84,6 +87,7 @@ export function createApp({ cfg, db, auth, logger }: AppDeps) {
   authed.route("/orders", notificationStatusRoutes(db, notificationsEnabled));
   authed.route("/history", historyRoutes(db, cfg.BUSINESS_TIMEZONE));
   authed.route("/operations", operationsRoutes(db));
+  authed.route("/owner/employees", employeeRoutes(db));
   authed.route("/owner/reports", reportsRoutes(db, cfg.BUSINESS_TIMEZONE));
   api.route("/", authed);
 
