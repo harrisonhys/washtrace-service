@@ -1,0 +1,40 @@
+services:
+  washtrace-migrate:
+    build: .
+    image: washtrace-service:latest
+    env_file: .env
+    command: ["migrate"]
+    volumes:
+      - washtrace-data:/data
+    read_only: true
+    restart: "no"
+
+  washtrace-service:
+    image: washtrace-service:latest
+    container_name: washtrace-service
+    restart: unless-stopped
+    env_file: .env
+    depends_on:
+      washtrace-migrate:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:3040:3000"   # loopback only; exposed via Cloudflare Tunnel
+    volumes:
+      - washtrace-data:/data
+      - ./backups:/backups
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 256m
+    pids_limit: 128
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+volumes:
+  washtrace-data:
